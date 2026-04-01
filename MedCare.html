@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MedCare – Hệ Thống Quản Lý Khám Bệnh</title>
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #1a6b5e;
+  --primary-light: #22897a;
+  --primary-dark: #124d44;
+  --primary-bg: #e8f5f2;
+  --accent: #f0a500;
+  --danger: #e53935;
+  --danger-light: #fdecea;
+  --success: #2e7d55;
+  --success-light: #e8f5ee;
+  --warning: #f57c00;
+  --warning-light: #fff3e0;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --sidebar-w: 240px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.14);
+  --font: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+  --font-display: Georgia,'Times New Roman',serif;
+  --transition: all 0.2s ease;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--gray-100);
+  color: var(--gray-800);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* LAYOUT */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--primary-dark);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 24px;
+  gap: 20px;
+  width: calc(100% - var(--sidebar-w));
+}
+
+/* SIDEBAR */
+.sidebar-logo {
+  display: flex; align-items: center; gap: 12px;
+  padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  flex-shrink: 0;
+}
+.logo-mark {
+  width: 38px; height: 38px; background: var(--primary-light);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.logo-text { color: white; font-size: 18px; font-weight: 700; letter-spacing: 0.3px; font-family: var(--font-display); }
+.sidebar-nav { padding: 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: var(--radius-sm); color: rgba(255,255,255,0.65);
+  text-decoration: none; font-size: 13.5px; font-weight: 500;
+  cursor: pointer; transition: var(--transition); user-select: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+.nav-item.active { background: var(--primary-light); color: white; }
+.sidebar-footer {
+  padding: 16px; border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.user-avatar {
+  width: 34px; height: 34px; background: var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.user-name { color: white; font-size: 13px; font-weight: 600; }
+.user-role { color: rgba(255,255,255,0.5); font-size: 11px; }
+
+/* TOPBAR */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.page-title { font-family: var(--font-display); font-size: 24px; color: var(--gray-900); line-height: 1.2; }
+.breadcrumb { font-size: 12px; color: var(--gray-400); margin-top: 2px; display: block; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: white; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius); padding: 8px 14px; min-width: 300px; transition: var(--transition);
+}
+.search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,94,0.08); }
+.search-box svg { color: var(--gray-400); flex-shrink: 0; }
+.search-box input { border: none; outline: none; font-family: var(--font); font-size: 13.5px; color: var(--gray-700); background: transparent; width: 100%; }
+.search-box input::placeholder { color: var(--gray-400); }
+
+/* BUTTONS */
+.btn-primary {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--primary); color: white; border: none;
+  padding: 9px 18px; border-radius: var(--radius);
+  font-family: var(--font); font-size: 13.5px; font-weight: 600;
+  cursor: pointer; transition: var(--transition); white-space: nowrap;
+}
+.btn-primary:hover { background: var(--primary-light); }
+.btn-secondary {
+  background: white; color: var(--gray-700); border: 1.5px solid var(--gray-200);
+  padding: 9px 18px; border-radius: var(--radius);
+  font-family: var(--font); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: var(--transition);
+}
+.btn-secondary:hover { background: var(--gray-50); border-color: var(--gray-300); }
+.btn-danger {
+  background: var(--danger); color: white; border: none;
+  padding: 9px 18px; border-radius: var(--radius);
+  font-family: var(--font); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: var(--transition);
+}
+.btn-danger:hover { background: #c62828; }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.stat-card {
+  background: white; border-radius: var(--radius); padding: 18px 20px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: var(--shadow); border: 1px solid var(--gray-100); transition: var(--transition);
+}
+.stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stat-icon.blue { background: #e8f0fe; color: #1a73e8; }
+.stat-icon.green { background: var(--success-light); color: var(--success); }
+.stat-icon.orange { background: var(--warning-light); color: var(--warning); }
+.stat-icon.red { background: var(--danger-light); color: var(--danger); }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--gray-900); line-height: 1; font-family: var(--font-display); }
+.stat-label { font-size: 12px; color: var(--gray-500); margin-top: 3px; }
+
+/* FILTER BAR */
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.filter-tabs { display: flex; gap: 4px; background: white; padding: 4px; border-radius: var(--radius); border: 1px solid var(--gray-200); }
+.filter-tab {
+  padding: 7px 16px; border: none; background: transparent;
+  border-radius: var(--radius-sm); font-family: var(--font); font-size: 13px; font-weight: 500;
+  color: var(--gray-500); cursor: pointer; transition: var(--transition);
+}
+.filter-tab.active { background: var(--primary); color: white; }
+.filter-tab:not(.active):hover { background: var(--gray-100); color: var(--gray-700); }
+.filter-right { display: flex; align-items: center; gap: 10px; }
+.filter-select {
+  border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+  padding: 7px 12px; font-family: var(--font); font-size: 13px;
+  color: var(--gray-700); background: white; cursor: pointer; outline: none; transition: var(--transition);
+}
+.filter-select:focus { border-color: var(--primary); }
+.result-count { font-size: 12.5px; color: var(--gray-500); white-space: nowrap; }
+
+/* TABLE */
+.table-container { background: white; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--gray-100); overflow: hidden; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table thead tr { background: var(--gray-50); border-bottom: 2px solid var(--gray-200); }
+.data-table th { padding: 12px 14px; text-align: left; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); white-space: nowrap; }
+.data-table tbody tr { border-bottom: 1px solid var(--gray-100); transition: var(--transition); }
+.data-table tbody tr:last-child { border-bottom: none; }
+.data-table tbody tr:hover { background: var(--primary-bg); }
+.data-table td { padding: 13px 14px; font-size: 13.5px; color: var(--gray-700); vertical-align: middle; }
+
+.patient-id { font-family: monospace; font-size: 12px; background: var(--primary-bg); color: var(--primary); padding: 3px 8px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+.patient-name { font-weight: 600; color: var(--gray-900); }
+.patient-email { font-size: 12px; color: var(--gray-400); }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge-active { background: var(--success-light); color: var(--success); }
+.badge-inactive { background: var(--gray-100); color: var(--gray-500); }
+.badge-male { background: #e3f2fd; color: #1565c0; }
+.badge-female { background: #fce4ec; color: #c62828; }
+.badge-other { background: var(--gray-100); color: var(--gray-600); }
+
+.action-btns { display: flex; gap: 6px; }
+.action-btn { width: 32px; height: 32px; border: 1.5px solid var(--gray-200); background: white; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); color: var(--gray-500); }
+.action-btn:hover.view-btn { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+.action-btn:hover.edit-btn { border-color: var(--warning); color: var(--warning); background: var(--warning-light); }
+.action-btn:hover.toggle-btn { border-color: var(--danger); color: var(--danger); background: var(--danger-light); }
+.action-btn:hover.restore-btn { border-color: var(--success); color: var(--success); background: var(--success-light); }
+
+.empty-state { padding: 64px 24px; text-align: center; color: var(--gray-400); }
+.empty-state svg { margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 14px; }
+
+/* PAGE ROUTING */
+.page { display: none; flex-direction: column; gap: 20px; }
+.page.active-page { display: flex; }
+
+/* RECORDS */
+.records-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: 16px; }
+.record-card { background: white; border-radius: var(--radius); border: 1px solid var(--gray-100); box-shadow: var(--shadow); padding: 18px 20px; transition: var(--transition); cursor: pointer; }
+.record-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--primary); }
+.record-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.record-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+.record-name { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+.record-id { font-size: 11.5px; color: var(--gray-400); }
+.record-info { display: flex; flex-direction: column; gap: 6px; }
+.record-row { display: flex; justify-content: space-between; font-size: 12.5px; }
+.record-row-label { color: var(--gray-400); }
+.record-row-value { color: var(--gray-700); font-weight: 500; text-align: right; max-width: 60%; }
+.record-footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--gray-100); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* REPORTS */
+.report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.report-card { background: white; border-radius: var(--radius); border: 1px solid var(--gray-100); box-shadow: var(--shadow); padding: 20px 22px; }
+.report-card-title { font-size: 13.5px; font-weight: 700; color: var(--gray-700); margin-bottom: 16px; }
+.chart-wrap { position: relative; height: 220px; }
+.chart-wrap-sm { height: 180px; }
+.top-list { display: flex; flex-direction: column; gap: 10px; }
+.top-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--gray-50); border: 1px solid var(--gray-100); }
+.top-rank { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.top-rank.gold { background: #f0a500; }
+.top-rank.silver { background: #9ca3af; }
+.top-rank.bronze { background: #b45309; }
+.top-name { font-size: 13px; font-weight: 600; color: var(--gray-800); flex: 1; }
+.top-count { font-size: 12px; color: var(--gray-500); }
+
+/* PAGINATION */
+.pagination { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px; }
+.page-btn { width: 34px; height: 34px; border: 1.5px solid var(--gray-200); background: white; border-radius: var(--radius-sm); font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--gray-600); cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center; }
+.page-btn:hover { border-color: var(--primary); color: var(--primary); }
+.page-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+.page-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 24px; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 14px; width: 100%; max-width: 620px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+.modal-wide { max-width: 760px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--gray-200); flex-shrink: 0; }
+.modal-title { font-family: var(--font-display); font-size: 20px; color: var(--gray-900); }
+.modal-close { width: 34px; height: 34px; border: none; background: var(--gray-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); color: var(--gray-500); }
+.modal-close:hover { background: var(--gray-200); }
+.modal-body { overflow-y: auto; padding: 24px; flex: 1; }
+
+.form-section { margin-bottom: 24px; }
+.form-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--primary); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1.5px solid var(--primary-bg); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { font-size: 12.5px; font-weight: 600; color: var(--gray-700); }
+.required { color: var(--danger); }
+.form-group input, .form-group select, .form-group textarea { border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); padding: 9px 12px; font-family: var(--font); font-size: 13.5px; color: var(--gray-800); background: var(--gray-50); outline: none; transition: var(--transition); resize: vertical; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(26,107,94,0.08); }
+.form-group input.error { border-color: var(--danger); background: var(--danger-light); }
+.error-msg { font-size: 11.5px; color: var(--danger); min-height: 16px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--gray-100); }
+
+/* VIEW MODAL */
+.view-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.view-section { margin-bottom: 20px; }
+.view-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--primary); margin-bottom: 12px; padding-bottom: 7px; border-bottom: 1.5px solid var(--primary-bg); }
+.view-row { display: flex; flex-direction: column; gap: 3px; padding: 8px 0; border-bottom: 1px solid var(--gray-100); }
+.view-row:last-child { border-bottom: none; }
+.view-label { font-size: 11.5px; color: var(--gray-400); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.view-value { font-size: 14px; color: var(--gray-800); font-weight: 500; }
+.view-header { display: flex; align-items: center; gap: 14px; background: var(--primary-bg); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px; }
+.view-avatar { width: 50px; height: 50px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: white; flex-shrink: 0; }
+.view-name { font-size: 18px; font-weight: 700; color: var(--gray-900); font-family: var(--font-display); }
+.view-id { font-size: 12px; color: var(--gray-500); }
+.view-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+/* CONFIRM MODAL */
+.confirm-modal { max-width: 400px; padding: 28px 28px 24px; text-align: center; gap: 12px; display: flex; flex-direction: column; align-items: center; }
+.confirm-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.confirm-icon.danger { background: var(--danger-light); color: var(--danger); }
+.confirm-icon.success { background: var(--success-light); color: var(--success); }
+#confirmTitle { font-size: 17px; font-weight: 700; color: var(--gray-900); }
+#confirmMsg { font-size: 13.5px; color: var(--gray-500); line-height: 1.6; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 28px; right: 28px; background: var(--gray-900); color: white; padding: 12px 20px; border-radius: var(--radius); font-size: 13.5px; font-weight: 500; box-shadow: var(--shadow-lg); z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); display: flex; align-items: center; gap: 8px; max-width: 360px; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <rect x="11" y="2" width="6" height="24" rx="3" fill="white"/>
+        <rect x="2" y="11" width="24" height="6" rx="3" fill="white"/>
+      </svg>
+    </div>
+    <span class="logo-text">MedCare</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" onclick="navigate('patients')" data-page="patients">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Bệnh Nhân
+    </a>
+    <a class="nav-item" onclick="navigate('appointments')" data-page="appointments">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Lịch Hẹn
+    </a>
+    <a class="nav-item" onclick="navigate('records')" data-page="records">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Hồ Sơ
+    </a>
+    <a class="nav-item" onclick="navigate('reports')" data-page="reports">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Báo Cáo
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-avatar">NV</div>
+    <div>
+      <div class="user-name">Nguyễn Văn A</div>
+      <div class="user-role">Lễ Tân</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- PAGE: BỆNH NHÂN -->
+  <div id="page-patients" class="page active-page">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Quản Lý Bệnh Nhân</h1>
+        <span class="breadcrumb">Hệ thống / Bệnh nhân</span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Tìm theo tên, SĐT, mã BN, CCCD…" oninput="handleSearch(this.value)"/>
+        </div>
+        <button class="btn-primary" onclick="openModal('add')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Thêm Bệnh Nhân
+        </button>
+      </div>
+    </header>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="stat-value" id="totalCount">0</div><div class="stat-label">Tổng bệnh nhân</div></div></div>
+      <div class="stat-card"><div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="stat-value" id="activeCount">0</div><div class="stat-label">Đang hoạt động</div></div></div>
+      <div class="stat-card"><div class="stat-icon orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="stat-value" id="todayCount">0</div><div class="stat-label">Đăng ký hôm nay</div></div></div>
+      <div class="stat-card"><div class="stat-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div><div class="stat-value" id="inactiveCount">0</div><div class="stat-label">Đã vô hiệu hóa</div></div></div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterByStatus('all',this)">Tất cả</button>
+        <button class="filter-tab" onclick="filterByStatus('active',this)">Đang hoạt động</button>
+        <button class="filter-tab" onclick="filterByStatus('inactive',this)">Vô hiệu hóa</button>
+      </div>
+      <div class="filter-right">
+        <select id="genderFilter" onchange="applyFilters()" class="filter-select">
+          <option value="">Tất cả giới tính</option>
+          <option value="Nam">Nam</option>
+          <option value="Nữ">Nữ</option>
+          <option value="Khác">Khác</option>
+        </select>
+        <span class="result-count" id="resultCount">Đang tải...</span>
+      </div>
+    </div>
+    <div class="table-container">
+      <table class="data-table">
+        <thead><tr><th>Mã BN</th><th>Họ và Tên</th><th>Ngày Sinh</th><th>Giới Tính</th><th>Số Điện Thoại</th><th>CCCD</th><th>BHYT</th><th>Trạng Thái</th><th>Thao Tác</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>Không tìm thấy bệnh nhân nào</p></div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- PAGE: LỊCH HẸN -->
+  <div id="page-appointments" class="page">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Lịch Hẹn</h1>
+        <span class="breadcrumb">Hệ thống / Lịch hẹn</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-primary" onclick="openApptModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Đặt Lịch Hẹn
+        </button>
+      </div>
+    </header>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="stat-value" id="apptTotal">0</div><div class="stat-label">Tổng lịch hẹn</div></div></div>
+      <div class="stat-card"><div class="stat-icon orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="stat-value" id="apptToday">0</div><div class="stat-label">Hôm nay</div></div></div>
+      <div class="stat-card"><div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="stat-value" id="apptDone">0</div><div class="stat-label">Đã khám</div></div></div>
+      <div class="stat-card"><div class="stat-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div><div><div class="stat-value" id="apptCancelled">0</div><div class="stat-label">Đã hủy</div></div></div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterAppt('all',this)">Tất cả</button>
+        <button class="filter-tab" onclick="filterAppt('pending',this)">Chờ khám</button>
+        <button class="filter-tab" onclick="filterAppt('done',this)">Đã khám</button>
+        <button class="filter-tab" onclick="filterAppt('cancelled',this)">Đã hủy</button>
+      </div>
+      <div class="filter-right">
+        <input type="date" id="apptDateFilter" onchange="renderApptTable()" class="filter-select" style="padding:7px 10px"/>
+        <span class="result-count" id="apptResultCount">0 kết quả</span>
+      </div>
+    </div>
+    <div class="table-container">
+      <table class="data-table">
+        <thead><tr><th>Mã LH</th><th>Bệnh Nhân</th><th>Bác Sĩ</th><th>Ngày Hẹn</th><th>Giờ Hẹn</th><th>Lý Do Khám</th><th>Trạng Thái</th><th>Thao Tác</th></tr></thead>
+        <tbody id="apptTableBody"></tbody>
+      </table>
+      <div id="apptEmpty" class="empty-state" style="display:none;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg><p>Không có lịch hẹn nào</p></div>
+    </div>
+    <div class="pagination" id="apptPagination"></div>
+  </div>
+
+  <!-- PAGE: HỒ SƠ -->
+  <div id="page-records" class="page">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Hồ Sơ Bệnh Án</h1>
+        <span class="breadcrumb">Hệ thống / Hồ sơ</span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="recordSearch" placeholder="Tìm theo tên hoặc mã bệnh nhân…" oninput="renderRecords()"/>
+        </div>
+      </div>
+    </header>
+    <div class="records-grid" id="recordsGrid"></div>
+    <div id="recordsEmpty" class="empty-state" style="display:none;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Không tìm thấy hồ sơ nào</p></div>
+  </div>
+
+  <!-- PAGE: BÁO CÁO -->
+  <div id="page-reports" class="page">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Báo Cáo &amp; Thống Kê</h1>
+        <span class="breadcrumb">Hệ thống / Báo cáo</span>
+      </div>
+      <div class="topbar-right">
+        <select id="reportMonth" onchange="renderReports()" class="filter-select">
+          <option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option><option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option><option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option><option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+        </select>
+        <select id="reportYear" onchange="renderReports()" class="filter-select">
+          <option value="2025">2025</option><option value="2026">2026</option>
+        </select>
+      </div>
+    </header>
+    <div class="stats-row" id="reportStats"></div>
+    <div class="report-grid">
+      <div class="report-card"><div class="report-card-title">Bệnh nhân đăng ký theo tháng</div><div class="chart-wrap"><canvas id="chartMonthly"></canvas></div></div>
+      <div class="report-card"><div class="report-card-title">Phân bố theo giới tính</div><div class="chart-wrap chart-wrap-sm"><canvas id="chartGender"></canvas></div></div>
+      <div class="report-card"><div class="report-card-title">Lịch hẹn theo trạng thái</div><div class="chart-wrap chart-wrap-sm"><canvas id="chartApptStatus"></canvas></div></div>
+      <div class="report-card"><div class="report-card-title">Top bệnh nhân khám nhiều nhất</div><div id="topPatients" class="top-list"></div></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- MODAL BỆNH NHÂN -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Thêm Bệnh Nhân Mới</h2>
+      <button class="modal-close" onclick="closeModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form id="patientForm" onsubmit="submitForm(event)" novalidate>
+        <input type="hidden" id="editId"/>
+        <div class="form-section">
+          <div class="form-section-title">Thông tin cơ bản</div>
+          <div class="form-grid">
+            <div class="form-group full"><label>Họ và Tên <span class="required">*</span></label><input type="text" id="fName" placeholder="Nguyễn Văn A" maxlength="100"/><span class="error-msg" id="errName"></span></div>
+            <div class="form-group"><label>Ngày Sinh <span class="required">*</span></label><input type="date" id="fDob"/><span class="error-msg" id="errDob"></span></div>
+            <div class="form-group"><label>Giới Tính <span class="required">*</span></label><select id="fGender"><option value="">-- Chọn --</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option></select><span class="error-msg" id="errGender"></span></div>
+            <div class="form-group"><label>Số Điện Thoại <span class="required">*</span></label><input type="text" id="fPhone" placeholder="0901234567" maxlength="11"/><span class="error-msg" id="errPhone"></span></div>
+            <div class="form-group"><label>Email</label><input type="email" id="fEmail" placeholder="example@email.com"/><span class="error-msg" id="errEmail"></span></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">Giấy tờ &amp; Bảo hiểm</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Số CCCD <span class="required">*</span></label><input type="text" id="fCccd" placeholder="079201001234" maxlength="12"/><span class="error-msg" id="errCccd"></span></div>
+            <div class="form-group"><label>Số Thẻ BHYT</label><input type="text" id="fBhyt" placeholder="HS4010012345678" maxlength="15"/></div>
+            <div class="form-group"><label>Hạn BHYT</label><input type="date" id="fBhytExp"/></div>
+            <div class="form-group"><label>Nhóm máu</label><select id="fBlood"><option value="">-- Chọn --</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">Địa chỉ &amp; Tiền sử</div>
+          <div class="form-grid">
+            <div class="form-group full"><label>Địa Chỉ</label><input type="text" id="fAddress" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"/></div>
+            <div class="form-group full"><label>Dị Ứng Thuốc</label><input type="text" id="fAllergy" placeholder="VD: Penicillin, Aspirin…"/></div>
+            <div class="form-group full"><label>Tiền Sử Bệnh Mãn Tính</label><textarea id="fHistory" rows="2" placeholder="VD: Tiểu đường type 2, tăng huyết áp…"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal()">Hủy</button>
+          <button type="submit" class="btn-primary" id="submitBtn">Lưu bệnh nhân</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL XEM HỒ SƠ -->
+<div class="modal-overlay" id="viewModalOverlay" onclick="if(event.target===this)closeViewModal()">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h2 class="modal-title">Hồ Sơ Bệnh Nhân</h2>
+      <button class="modal-close" onclick="closeViewModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="viewModalBody"></div>
+  </div>
+</div>
+
+<!-- MODAL LỊCH HẸN -->
+<div class="modal-overlay" id="apptModalOverlay" onclick="if(event.target===this)closeApptModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="apptModalTitle">Đặt Lịch Hẹn Mới</h2>
+      <button class="modal-close" onclick="closeApptModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form id="apptForm" onsubmit="submitAppt(event)" novalidate>
+        <input type="hidden" id="apptEditId"/>
+        <div class="form-section">
+          <div class="form-section-title">Thông tin lịch hẹn</div>
+          <div class="form-grid">
+            <div class="form-group full"><label>Bệnh Nhân <span class="required">*</span></label><select id="apptPatient"><option value="">-- Chọn bệnh nhân --</option></select><span class="error-msg" id="errApptPatient"></span></div>
+            <div class="form-group full"><label>Bác Sĩ <span class="required">*</span></label><select id="apptDoctor"><option value="">-- Chọn bác sĩ --</option><option>BS. Nguyễn Văn Minh – Nội khoa</option><option>BS. Trần Thị Hương – Nhi khoa</option><option>BS. Lê Quốc Bảo – Ngoại khoa</option><option>BS. Phạm Thị Lan – Sản phụ khoa</option><option>BS. Hoàng Minh Tuấn – Da liễu</option><option>BS. Võ Thị Thu – Răng Hàm Mặt</option></select><span class="error-msg" id="errApptDoctor"></span></div>
+            <div class="form-group"><label>Ngày Hẹn <span class="required">*</span></label><input type="date" id="apptDate"/><span class="error-msg" id="errApptDate"></span></div>
+            <div class="form-group"><label>Giờ Hẹn <span class="required">*</span></label><select id="apptTime"><option value="">-- Chọn giờ --</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option></select><span class="error-msg" id="errApptTime"></span></div>
+            <div class="form-group full"><label>Lý Do Khám</label><input type="text" id="apptReason" placeholder="VD: Khám tổng quát, đau đầu, tái khám…"/></div>
+            <div class="form-group full"><label>Ghi Chú</label><textarea id="apptNote" rows="2" placeholder="Ghi chú thêm nếu có…"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeApptModal()">Hủy</button>
+          <button type="submit" class="btn-primary">Lưu lịch hẹn</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIRM -->
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal confirm-modal">
+    <div class="confirm-icon" id="confirmIcon"></div>
+    <h3 id="confirmTitle">Xác nhận</h3>
+    <p id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeConfirm()">Hủy</button>
+      <button class="btn-danger" id="confirmBtn">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ==================== STORAGE KEYS ====================
+const SK_PATIENTS = 'medcare_patients';
+const SK_APPTS    = 'medcare_appointments';
+
+// ==================== SAMPLE DATA ====================
+const SAMPLE_PATIENTS = [
+  { id:'BN000001', name:'Nguyễn Thị Lan', dob:'1990-05-15', gender:'Nữ', phone:'0901234567', email:'lan.nguyen@email.com', cccd:'079190001234', bhyt:'HS4010012345678', bhytExp:'2025-12-31', blood:'A+', address:'12 Nguyễn Huệ, Q1, TP.HCM', allergy:'', history:'Không có', status:'active', createdAt:'2025-01-10' },
+  { id:'BN000002', name:'Trần Văn Bình', dob:'1985-08-22', gender:'Nam', phone:'0912345678', email:'binh.tran@email.com', cccd:'079185002345', bhyt:'HS4010023456789', bhytExp:'2025-06-30', blood:'O+', address:'45 Lê Lợi, Q3, TP.HCM', allergy:'Penicillin', history:'Tiểu đường type 2', status:'active', createdAt:'2025-01-12' },
+  { id:'BN000003', name:'Lê Thị Hoa', dob:'1978-03-10', gender:'Nữ', phone:'0923456789', email:'hoa.le@email.com', cccd:'079178003456', bhyt:'', bhytExp:'', blood:'B+', address:'88 Cách Mạng Tháng 8, Tân Bình', allergy:'Aspirin', history:'Tăng huyết áp, viêm khớp', status:'active', createdAt:'2025-01-15' },
+  { id:'BN000004', name:'Phạm Quốc Hùng', dob:'2001-11-05', gender:'Nam', phone:'0934567890', email:'', cccd:'079201004567', bhyt:'HS4010034567890', bhytExp:'2026-03-31', blood:'AB+', address:'22 Đinh Tiên Hoàng, Bình Thạnh', allergy:'', history:'Không có', status:'active', createdAt:'2025-01-18' },
+  { id:'BN000005', name:'Võ Thị Mai', dob:'1965-07-25', gender:'Nữ', phone:'0945678901', email:'mai.vo@email.com', cccd:'079165005678', bhyt:'HS4010045678901', bhytExp:'2024-12-31', blood:'O-', address:'67 Hoàng Văn Thụ, Phú Nhuận', allergy:'Sulfonamide', history:'Bệnh tim mạch, tiểu đường type 2', status:'inactive', createdAt:'2025-01-20' },
+  { id:'BN000006', name:'Đặng Minh Tuấn', dob:'1995-02-14', gender:'Nam', phone:'0956789012', email:'tuan.dang@email.com', cccd:'079195006789', bhyt:'HS4010056789012', bhytExp:'2025-09-30', blood:'B-', address:'134 Nguyễn Trãi, Q5', allergy:'', history:'Hen suyễn', status:'active', createdAt:'2025-01-22' },
+  { id:'BN000007', name:'Bùi Thị Thanh', dob:'1982-09-18', gender:'Nữ', phone:'0967890123', email:'thanh.bui@email.com', cccd:'079182007890', bhyt:'', bhytExp:'', blood:'A-', address:'56 Trường Chinh, Tân Phú', allergy:'Latex', history:'Viêm da dị ứng', status:'active', createdAt:'2025-02-01' },
+  { id:'BN000008', name:'Hoàng Văn Nam', dob:'1973-12-30', gender:'Nam', phone:'0978901234', email:'nam.hoang@email.com', cccd:'079173008901', bhyt:'HS4010078901234', bhytExp:'2025-12-31', blood:'AB-', address:'90 Bạch Đằng, Bình Thạnh', allergy:'Penicillin, Aspirin', history:'Gout, tăng huyết áp', status:'active', createdAt:'2025-02-03' },
+  { id:'BN000009', name:'Lý Thị Bích', dob:'2005-04-08', gender:'Nữ', phone:'0989012345', email:'bich.ly@email.com', cccd:'079205009012', bhyt:'HS4010089012345', bhytExp:'2026-06-30', blood:'O+', address:'11 Lý Tự Trọng, Q1', allergy:'', history:'Không có', status:'active', createdAt:'2025-02-05' },
+  { id:'BN000010', name:'Ngô Thành Đạt', dob:'1988-06-22', gender:'Nam', phone:'0990123456', email:'dat.ngo@email.com', cccd:'079188010123', bhyt:'HS4010090123456', bhytExp:'2025-03-31', blood:'B+', address:'78 Nguyễn Đình Chiểu, Q3', allergy:'', history:'Không có', status:'inactive', createdAt:'2025-02-08' },
+  { id:'BN000011', name:'Trịnh Thị Cúc', dob:'1960-01-17', gender:'Nữ', phone:'0901111222', email:'cuc.trinh@email.com', cccd:'079160011234', bhyt:'HS4010091234567', bhytExp:'2025-12-31', blood:'A+', address:'25 Điện Biên Phủ, Q10', allergy:'Codeine', history:'Đái tháo đường type 2, loãng xương', status:'active', createdAt:'2025-02-10' },
+  { id:'BN000012', name:'Phan Văn Khoa', dob:'1999-10-03', gender:'Nam', phone:'0902222333', email:'khoa.phan@gmail.com', cccd:'079199012345', bhyt:'', bhytExp:'', blood:'O+', address:'150 Cộng Hòa, Tân Bình', allergy:'', history:'Không có', status:'active', createdAt: new Date().toISOString().slice(0,10) },
+];
+
+const SAMPLE_APPTS = [
+  { id:'LH000001', patientId:'BN000001', doctor:'BS. Nguyễn Văn Minh – Nội khoa', date:'2025-06-10', time:'08:00', reason:'Khám tổng quát', note:'', status:'done' },
+  { id:'LH000002', patientId:'BN000002', doctor:'BS. Trần Thị Hương – Nhi khoa', date:'2025-06-12', time:'09:30', reason:'Tái khám tiểu đường', note:'Nhịn ăn trước khám', status:'done' },
+  { id:'LH000003', patientId:'BN000003', doctor:'BS. Lê Quốc Bảo – Ngoại khoa', date:'2025-06-15', time:'10:00', reason:'Đau khớp gối', note:'', status:'pending' },
+  { id:'LH000004', patientId:'BN000004', doctor:'BS. Hoàng Minh Tuấn – Da liễu', date:'2025-06-16', time:'14:00', reason:'Nổi mẩn ngứa', note:'', status:'pending' },
+  { id:'LH000005', patientId:'BN000006', doctor:'BS. Nguyễn Văn Minh – Nội khoa', date:'2025-06-17', time:'08:30', reason:'Khó thở, hen suyễn', note:'Mang theo thuốc xịt', status:'pending' },
+  { id:'LH000006', patientId:'BN000007', doctor:'BS. Hoàng Minh Tuấn – Da liễu', date:'2025-06-18', time:'15:00', reason:'Viêm da tái phát', note:'', status:'cancelled' },
+  { id:'LH000007', patientId:'BN000008', doctor:'BS. Nguyễn Văn Minh – Nội khoa', date:'2025-06-19', time:'09:00', reason:'Tái khám gout', note:'', status:'pending' },
+  { id:'LH000008', patientId:'BN000001', doctor:'BS. Trần Thị Hương – Nhi khoa', date: new Date().toISOString().slice(0,10), time:'10:30', reason:'Khám định kỳ', note:'', status:'pending' },
+  { id:'LH000009', patientId:'BN000009', doctor:'BS. Phạm Thị Lan – Sản phụ khoa', date: new Date().toISOString().slice(0,10), time:'13:30', reason:'Khám phụ khoa', note:'', status:'pending' },
+  { id:'LH000010', patientId:'BN000011', doctor:'BS. Nguyễn Văn Minh – Nội khoa', date: new Date().toISOString().slice(0,10), time:'14:30', reason:'Tái khám đái tháo đường', note:'Mang theo sổ theo dõi đường huyết', status:'pending' },
+];
+
+// ==================== STATE ====================
+let patients = [];
+let appointments = [];
+let currentPage = 1;
+const PAGE_SIZE = 8;
+let filterStatus = 'all';
+let filterGender = '';
+let searchQuery = '';
+
+let apptPage = 1;
+let apptFilterStatus = 'all';
+
+let confirmCallback = null;
+let idCounter = 0;
+let apptCounter = 0;
+
+let chartMonthly = null, chartGender = null, chartApptStatus = null;
+
+// ==================== INIT ====================
+function init() {
+  const sp = localStorage.getItem(SK_PATIENTS);
+  const sa = localStorage.getItem(SK_APPTS);
+  patients     = sp ? JSON.parse(sp) : SAMPLE_PATIENTS;
+  appointments = sa ? JSON.parse(sa) : SAMPLE_APPTS;
+  idCounter    = patients.length;
+  apptCounter  = appointments.length;
+  if (!sp) savePatients();
+  if (!sa) saveAppts();
+
+  // Set default report month/year
+  const now = new Date();
+  document.getElementById('reportMonth').value = now.getMonth() + 1;
+  document.getElementById('reportYear').value  = now.getFullYear();
+
+  navigate('patients');
+}
+
+function savePatients() { localStorage.setItem(SK_PATIENTS, JSON.stringify(patients)); }
+function saveAppts()    { localStorage.setItem(SK_APPTS, JSON.stringify(appointments)); }
+
+// ==================== NAVIGATION ====================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active-page');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+
+  if (page === 'patients')     renderAll();
+  if (page === 'appointments') { populateApptPatients(); renderApptTable(); updateApptStats(); }
+  if (page === 'records')      renderRecords();
+  if (page === 'reports')      renderReports();
+}
+
+// =============================================
+// PAGE 1: BỆNH NHÂN
+// =============================================
+function renderAll() {
+  updateStats();
+  renderTable();
+}
+
+function updateStats() {
+  const active   = patients.filter(p => p.status === 'active').length;
+  const inactive = patients.filter(p => p.status === 'inactive').length;
+  const today    = new Date().toISOString().slice(0,10);
+  const todayReg = patients.filter(p => p.createdAt === today).length;
+  document.getElementById('totalCount').textContent    = patients.length;
+  document.getElementById('activeCount').textContent   = active;
+  document.getElementById('inactiveCount').textContent = inactive;
+  document.getElementById('todayCount').textContent    = todayReg;
+}
+
+function getFiltered() {
+  return patients.filter(p => {
+    const matchStatus = filterStatus === 'all' || p.status === filterStatus;
+    const matchGender = !filterGender || p.gender === filterGender;
+    const q = searchQuery.toLowerCase();
+    const matchSearch = !q || p.name.toLowerCase().includes(q) || p.phone.includes(q)
+      || p.id.toLowerCase().includes(q) || p.cccd.includes(q)
+      || (p.email && p.email.toLowerCase().includes(q));
+    return matchStatus && matchGender && matchSearch;
+  });
+}
+
+function renderTable() {
+  const filtered   = getFiltered();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = 1;
+  const pageData = filtered.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+
+  document.getElementById('resultCount').textContent = `${filtered.length} kết quả`;
+  const tbody = document.getElementById('tableBody');
+  const empty = document.getElementById('emptyState');
+
+  if (!pageData.length) { tbody.innerHTML = ''; empty.style.display = 'block'; document.getElementById('pagination').innerHTML = ''; return; }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = pageData.map(p => {
+    const gBadge = p.gender === 'Nam' ? `<span class="badge badge-male">Nam</span>`
+                 : p.gender === 'Nữ' ? `<span class="badge badge-female">Nữ</span>`
+                 : `<span class="badge badge-other">${p.gender}</span>`;
+    const sBadge = p.status === 'active'
+      ? `<span class="badge badge-active">● Hoạt động</span>`
+      : `<span class="badge badge-inactive">○ Vô hiệu</span>`;
+    const toggleBtn = p.status === 'active'
+      ? `<button class="action-btn toggle-btn" onclick="confirmToggle('${p.id}')" title="Vô hiệu hóa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></button>`
+      : `<button class="action-btn restore-btn" onclick="confirmToggle('${p.id}')" title="Khôi phục"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.33"/></svg></button>`;
+    return `<tr>
+      <td><span class="patient-id">${p.id}</span></td>
+      <td><div class="patient-name">${esc(p.name)}</div>${p.email?`<div class="patient-email">${esc(p.email)}</div>`:''}</td>
+      <td>${fmtDate(p.dob)}</td><td>${gBadge}</td>
+      <td>${esc(p.phone)}</td>
+      <td><code style="font-size:12px;color:var(--gray-600)">${esc(p.cccd)}</code></td>
+      <td style="font-size:12px;color:var(--gray-600)">${p.bhyt||'<span style="color:var(--gray-300)">—</span>'}</td>
+      <td>${sBadge}</td>
+      <td><div class="action-btns">
+        <button class="action-btn view-btn" onclick="viewPatient('${p.id}')" title="Xem hồ sơ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="action-btn edit-btn" onclick="openModal('edit','${p.id}')" title="Chỉnh sửa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        ${toggleBtn}
+      </div></td>
+    </tr>`;
+  }).join('');
+  renderPagination(totalPages, 'pagination', currentPage, p => { currentPage = p; renderTable(); });
+}
+
+function renderPagination(totalPages, elId, cur, cb) {
+  const el = document.getElementById(elId);
+  if (totalPages <= 1) { el.innerHTML = ''; return; }
+  let html = `<button class="page-btn" onclick="(${cb})(${cur-1})" ${cur===1?'disabled':''}>‹</button>`;
+  for (let i=1; i<=totalPages; i++)
+    html += `<button class="page-btn ${i===cur?'active':''}" onclick="(${cb})(${i})">${i}</button>`;
+  html += `<button class="page-btn" onclick="(${cb})(${cur+1})" ${cur===totalPages?'disabled':''}>›</button>`;
+  el.innerHTML = html;
+}
+
+function handleSearch(v) { searchQuery = v; currentPage = 1; renderTable(); }
+function filterByStatus(s, btn) {
+  filterStatus = s; currentPage = 1;
+  document.querySelectorAll('#page-patients .filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+function applyFilters() { filterGender = document.getElementById('genderFilter').value; currentPage = 1; renderTable(); }
+
+// ---- MODAL BỆNH NHÂN ----
+function openModal(mode, id=null) {
+  resetForm();
+  const title     = document.getElementById('modalTitle');
+  const submitBtn = document.getElementById('submitBtn');
+  if (mode === 'edit' && id) {
+    const p = patients.find(x => x.id === id);
+    if (!p) return;
+    title.textContent = 'Chỉnh Sửa Bệnh Nhân'; submitBtn.textContent = 'Cập nhật';
+    document.getElementById('editId').value   = p.id;
+    document.getElementById('fName').value    = p.name;
+    document.getElementById('fDob').value     = p.dob;
+    document.getElementById('fGender').value  = p.gender;
+    document.getElementById('fPhone').value   = p.phone;
+    document.getElementById('fEmail').value   = p.email || '';
+    document.getElementById('fCccd').value    = p.cccd;
+    document.getElementById('fBhyt').value    = p.bhyt || '';
+    document.getElementById('fBhytExp').value = p.bhytExp || '';
+    document.getElementById('fBlood').value   = p.blood || '';
+    document.getElementById('fAddress').value = p.address || '';
+    document.getElementById('fAllergy').value = p.allergy || '';
+    document.getElementById('fHistory').value = p.history || '';
+  } else {
+    title.textContent = 'Thêm Bệnh Nhân Mới'; submitBtn.textContent = 'Lưu bệnh nhân';
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); resetForm(); }
+function closeModalOnOverlay(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+function resetForm() {
+  document.getElementById('patientForm').reset();
+  document.getElementById('editId').value = '';
+  ['Name','Dob','Gender','Phone','Cccd','Email'].forEach(f => {
+    const el = document.getElementById('f'+f); if (el) el.classList.remove('error');
+    const er = document.getElementById('err'+f); if (er) er.textContent = '';
+  });
+}
+
+function submitForm(e) {
+  e.preventDefault();
+  if (!validateForm()) return;
+  const id = document.getElementById('editId').value;
+  const data = {
+    name:    document.getElementById('fName').value.trim(),
+    dob:     document.getElementById('fDob').value,
+    gender:  document.getElementById('fGender').value,
+    phone:   document.getElementById('fPhone').value.trim(),
+    email:   document.getElementById('fEmail').value.trim(),
+    cccd:    document.getElementById('fCccd').value.trim(),
+    bhyt:    document.getElementById('fBhyt').value.trim(),
+    bhytExp: document.getElementById('fBhytExp').value,
+    blood:   document.getElementById('fBlood').value,
+    address: document.getElementById('fAddress').value.trim(),
+    allergy: document.getElementById('fAllergy').value.trim(),
+    history: document.getElementById('fHistory').value.trim(),
+  };
+  if (id) {
+    const idx = patients.findIndex(p => p.id === id);
+    if (idx !== -1) { patients[idx] = {...patients[idx], ...data}; savePatients(); closeModal(); renderAll(); showToast('Đã cập nhật thông tin bệnh nhân!', 'success'); }
+  } else {
+    if (patients.some(p => p.phone === data.phone)) { setError('Phone','Số điện thoại đã tồn tại'); return; }
+    if (patients.some(p => p.cccd  === data.cccd))  { setError('Cccd', 'Số CCCD đã tồn tại');       return; }
+    idCounter++;
+    patients.unshift({ id:'BN'+String(idCounter).padStart(6,'0'), ...data, status:'active', createdAt:new Date().toISOString().slice(0,10) });
+    savePatients(); closeModal(); renderAll(); showToast(`Đã thêm bệnh nhân ${data.name}!`, 'success');
+  }
+}
+
+function validateForm() {
+  let ok = true; clearErrors();
+  const name  = document.getElementById('fName').value.trim();
+  const dob   = document.getElementById('fDob').value;
+  const gender= document.getElementById('fGender').value;
+  const phone = document.getElementById('fPhone').value.trim();
+  const cccd  = document.getElementById('fCccd').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+  if (!name || name.length < 2)      { setError('Name',  'Vui lòng nhập họ tên (ít nhất 2 ký tự)'); ok = false; }
+  if (!dob)                           { setError('Dob',   'Vui lòng chọn ngày sinh'); ok = false; }
+  if (!gender)                        { setError('Gender','Vui lòng chọn giới tính'); ok = false; }
+  if (!phone || !/^0[35789][0-9]{8}$/.test(phone)) { setError('Phone','Số điện thoại không hợp lệ (VD: 0901234567)'); ok = false; }
+  if (!cccd  || !/^[0-9]{9,12}$/.test(cccd))       { setError('Cccd', 'Số CCCD phải có 9 hoặc 12 chữ số'); ok = false; }
+  if (email  && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Email','Email không đúng định dạng'); ok = false; }
+  return ok;
+}
+function setError(f, m) { const i=document.getElementById('f'+f); if(i)i.classList.add('error'); const e=document.getElementById('err'+f); if(e)e.textContent=m; }
+function clearErrors()  { ['Name','Dob','Gender','Phone','Cccd','Email'].forEach(f=>{ const i=document.getElementById('f'+f);if(i)i.classList.remove('error'); const e=document.getElementById('err'+f);if(e)e.textContent=''; }); }
+
+function confirmToggle(id) {
+  const p = patients.find(x => x.id === id);
+  if (!p) return;
+  const isA = p.status === 'active';
+  showConfirm(isA?'danger':'success', isA?'Vô hiệu hóa bệnh nhân?':'Khôi phục bệnh nhân?',
+    isA ? `Tài khoản của <strong>${esc(p.name)}</strong> sẽ bị vô hiệu hóa.`
+        : `Tài khoản của <strong>${esc(p.name)}</strong> sẽ được khôi phục.`,
+    () => {
+      const idx = patients.findIndex(x => x.id === id);
+      const wasActive = patients[idx].status === 'active';
+      patients[idx].status = wasActive ? 'inactive' : 'active';
+      savePatients(); renderAll();
+      showToast(wasActive ? 'Đã vô hiệu hóa!' : 'Đã khôi phục!', wasActive ? 'error' : 'success');
+    }
+  );
+}
+
+function viewPatient(id) {
+  const p = patients.find(x => x.id === id);
+  if (!p) return;
+  const initials = p.name.split(' ').slice(-2).map(n=>n[0]).join('').toUpperCase();
+  const apptCount = appointments.filter(a => a.patientId === p.id).length;
+  document.getElementById('viewModalBody').innerHTML = `
+    <div class="view-header">
+      <div class="view-avatar">${initials}</div>
+      <div>
+        <div class="view-name">${esc(p.name)}</div>
+        <div class="view-id">${p.id} · Đăng ký: ${fmtDate(p.createdAt)}</div>
+        <div style="margin-top:5px">${p.status==='active'?'<span class="badge badge-active">● Hoạt động</span>':'<span class="badge badge-inactive">○ Vô hiệu</span>'}</div>
+      </div>
+    </div>
+    <div class="view-grid">
+      <div>
+        <div class="view-section"><div class="view-section-title">Thông tin cơ bản</div>
+          <div class="view-row"><span class="view-label">Họ và Tên</span><span class="view-value">${esc(p.name)}</span></div>
+          <div class="view-row"><span class="view-label">Ngày Sinh</span><span class="view-value">${fmtDate(p.dob)} (${age(p.dob)} tuổi)</span></div>
+          <div class="view-row"><span class="view-label">Giới Tính</span><span class="view-value">${p.gender}</span></div>
+          <div class="view-row"><span class="view-label">Số Điện Thoại</span><span class="view-value">${esc(p.phone)}</span></div>
+          <div class="view-row"><span class="view-label">Email</span><span class="view-value">${p.email||'—'}</span></div>
+          <div class="view-row"><span class="view-label">Địa Chỉ</span><span class="view-value">${p.address||'—'}</span></div>
+          <div class="view-row"><span class="view-label">Tổng lịch hẹn</span><span class="view-value">${apptCount} lần khám</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="view-section"><div class="view-section-title">Giấy tờ & Bảo hiểm</div>
+          <div class="view-row"><span class="view-label">Số CCCD</span><span class="view-value"><code>${esc(p.cccd)}</code></span></div>
+          <div class="view-row"><span class="view-label">Nhóm Máu</span><span class="view-value">${p.blood||'—'}</span></div>
+          <div class="view-row"><span class="view-label">Số Thẻ BHYT</span><span class="view-value">${p.bhyt||'—'}</span></div>
+          <div class="view-row"><span class="view-label">Hạn BHYT</span><span class="view-value">${p.bhytExp?fmtDate(p.bhytExp):'—'}</span></div>
+        </div>
+        <div class="view-section"><div class="view-section-title">Tiền sử bệnh</div>
+          <div class="view-row"><span class="view-label">Dị Ứng Thuốc</span><span class="view-value" style="color:${p.allergy?'var(--danger)':'inherit'}">${p.allergy||'Không có'}</span></div>
+          <div class="view-row"><span class="view-label">Bệnh Mãn Tính</span><span class="view-value">${p.history||'Không có'}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="view-actions">
+      <button class="btn-secondary" onclick="closeViewModal()">Đóng</button>
+      <button class="btn-primary" onclick="closeViewModal();openModal('edit','${p.id}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Chỉnh sửa
+      </button>
+    </div>`;
+  document.getElementById('viewModalOverlay').classList.add('open');
+}
+function closeViewModal() { document.getElementById('viewModalOverlay').classList.remove('open'); }
+
+// =============================================
+// PAGE 2: LỊCH HẸN
+// =============================================
+function populateApptPatients() {
+  const sel = document.getElementById('apptPatient');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">-- Chọn bệnh nhân --</option>';
+  patients.filter(p=>p.status==='active').forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id; opt.textContent = `${p.name} (${p.id})`;
+    sel.appendChild(opt);
+  });
+  sel.value = cur;
+}
+
+function getFilteredAppts() {
+  const dateFilter = document.getElementById('apptDateFilter')?.value || '';
+  return appointments.filter(a => {
+    const ms = apptFilterStatus === 'all' || a.status === apptFilterStatus;
+    const md = !dateFilter || a.date === dateFilter;
+    return ms && md;
+  });
+}
+
+function updateApptStats() {
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('apptTotal').textContent     = appointments.length;
+  document.getElementById('apptToday').textContent     = appointments.filter(a=>a.date===today).length;
+  document.getElementById('apptDone').textContent      = appointments.filter(a=>a.status==='done').length;
+  document.getElementById('apptCancelled').textContent = appointments.filter(a=>a.status==='cancelled').length;
+}
+
+function renderApptTable() {
+  const filtered   = getFilteredAppts();
+  const totalPages = Math.max(1, Math.ceil(filtered.length/PAGE_SIZE));
+  if (apptPage > totalPages) apptPage = 1;
+  const pageData = filtered.slice((apptPage-1)*PAGE_SIZE, apptPage*PAGE_SIZE);
+
+  document.getElementById('apptResultCount').textContent = `${filtered.length} kết quả`;
+  const tbody = document.getElementById('apptTableBody');
+  const empty = document.getElementById('apptEmpty');
+
+  if (!pageData.length) { tbody.innerHTML=''; empty.style.display='block'; document.getElementById('apptPagination').innerHTML=''; return; }
+  empty.style.display = 'none';
+
+  const statusMap = { pending:['badge-active','Chờ khám'], done:['badge-male','Đã khám'], cancelled:['badge-inactive','Đã hủy'] };
+
+  tbody.innerHTML = pageData.map(a => {
+    const p = patients.find(x=>x.id===a.patientId);
+    const pName = p ? esc(p.name) : 'Không rõ';
+    const [cls, label] = statusMap[a.status] || ['badge-other','Không rõ'];
+    const actions = a.status === 'pending'
+      ? `<button class="action-btn edit-btn" onclick="openApptModal('${a.id}')" title="Chỉnh sửa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+         <button class="action-btn view-btn" onclick="markApptDone('${a.id}')" title="Đánh dấu đã khám" style="color:var(--success)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></button>
+         <button class="action-btn toggle-btn" onclick="cancelAppt('${a.id}')" title="Hủy lịch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></button>`
+      : `<span style="font-size:12px;color:var(--gray-400)">—</span>`;
+    return `<tr>
+      <td><span class="patient-id" style="font-size:11px">${a.id}</span></td>
+      <td><div class="patient-name">${pName}</div>${p?`<div class="patient-email">${p.phone}</div>`:''}</td>
+      <td style="font-size:12.5px">${esc(a.doctor)}</td>
+      <td>${fmtDate(a.date)}</td>
+      <td><span style="font-weight:600;color:var(--primary)">${a.time}</span></td>
+      <td style="font-size:12.5px">${esc(a.reason)||'—'}</td>
+      <td><span class="badge ${cls}">${label}</span></td>
+      <td><div class="action-btns">${actions}</div></td>
+    </tr>`;
+  }).join('');
+
+  renderPagination(totalPages, 'apptPagination', apptPage, p => { apptPage=p; renderApptTable(); });
+}
+
+function filterAppt(s, btn) {
+  apptFilterStatus = s; apptPage = 1;
+  document.querySelectorAll('#page-appointments .filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderApptTable();
+}
+
+function markApptDone(id) {
+  showConfirm('success','Xác nhận đã khám?','Đánh dấu lịch hẹn này là <strong>Đã khám</strong>?', () => {
+    const idx = appointments.findIndex(a=>a.id===id);
+    if (idx!==-1) { appointments[idx].status='done'; saveAppts(); updateApptStats(); renderApptTable(); showToast('Đã cập nhật trạng thái!','success'); }
+  });
+}
+function cancelAppt(id) {
+  const a = appointments.find(x=>x.id===id);
+  const p = patients.find(x=>x.id===a?.patientId);
+  showConfirm('danger','Hủy lịch hẹn?',`Hủy lịch hẹn của <strong>${p?esc(p.name):'bệnh nhân'}</strong>?`, () => {
+    const idx = appointments.findIndex(x=>x.id===id);
+    if (idx!==-1) { appointments[idx].status='cancelled'; saveAppts(); updateApptStats(); renderApptTable(); showToast('Đã hủy lịch hẹn!','error'); }
+  });
+}
+
+function openApptModal(id=null) {
+  document.getElementById('apptForm').reset();
+  document.getElementById('apptEditId').value = '';
+  document.getElementById('apptModalTitle').textContent = id ? 'Chỉnh Sửa Lịch Hẹn' : 'Đặt Lịch Hẹn Mới';
+  populateApptPatients();
+  if (id) {
+    const a = appointments.find(x=>x.id===id);
+    if (a) {
+      document.getElementById('apptEditId').value  = a.id;
+      document.getElementById('apptPatient').value = a.patientId;
+      document.getElementById('apptDoctor').value  = a.doctor;
+      document.getElementById('apptDate').value    = a.date;
+      document.getElementById('apptTime').value    = a.time;
+      document.getElementById('apptReason').value  = a.reason;
+      document.getElementById('apptNote').value    = a.note;
+    }
+  }
+  document.getElementById('apptModalOverlay').classList.add('open');
+}
+function closeApptModal() { document.getElementById('apptModalOverlay').classList.remove('open'); }
+
+function submitAppt(e) {
+  e.preventDefault();
+  const patientId = document.getElementById('apptPatient').value;
+  const doctor    = document.getElementById('apptDoctor').value;
+  const date      = document.getElementById('apptDate').value;
+  const time      = document.getElementById('apptTime').value;
+  let ok = true;
+  if (!patientId) { document.getElementById('errApptPatient').textContent='Vui lòng chọn bệnh nhân'; ok=false; } else document.getElementById('errApptPatient').textContent='';
+  if (!doctor)    { document.getElementById('errApptDoctor').textContent='Vui lòng chọn bác sĩ';    ok=false; } else document.getElementById('errApptDoctor').textContent='';
+  if (!date)      { document.getElementById('errApptDate').textContent='Vui lòng chọn ngày hẹn';    ok=false; } else document.getElementById('errApptDate').textContent='';
+  if (!time)      { document.getElementById('errApptTime').textContent='Vui lòng chọn giờ hẹn';     ok=false; } else document.getElementById('errApptTime').textContent='';
+  if (!ok) return;
+
+  const id = document.getElementById('apptEditId').value;
+  const data = { patientId, doctor, date, time, reason:document.getElementById('apptReason').value.trim(), note:document.getElementById('apptNote').value.trim() };
+  if (id) {
+    const idx = appointments.findIndex(a=>a.id===id);
+    if (idx!==-1) { appointments[idx]={...appointments[idx],...data}; saveAppts(); closeApptModal(); updateApptStats(); renderApptTable(); showToast('Đã cập nhật lịch hẹn!','success'); }
+  } else {
+    apptCounter++;
+    appointments.unshift({ id:'LH'+String(apptCounter).padStart(6,'0'), ...data, status:'pending' });
+    saveAppts(); closeApptModal(); updateApptStats(); renderApptTable(); showToast('Đã đặt lịch hẹn thành công!','success');
+  }
+}
+
+// =============================================
+// PAGE 3: HỒ SƠ
+// =============================================
+function renderRecords() {
+  const q = (document.getElementById('recordSearch')?.value || '').toLowerCase();
+  const filtered = patients.filter(p =>
+    !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)
+  );
+
+  const grid  = document.getElementById('recordsGrid');
+  const empty = document.getElementById('recordsEmpty');
+  if (!filtered.length) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  grid.innerHTML = filtered.map(p => {
+    const initials = p.name.split(' ').slice(-2).map(n=>n[0]).join('').toUpperCase();
+    const apptList = appointments.filter(a=>a.patientId===p.id);
+    const lastAppt = apptList.sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const statusBadge = p.status==='active'
+      ? '<span class="badge badge-active" style="font-size:11px">● Hoạt động</span>'
+      : '<span class="badge badge-inactive" style="font-size:11px">○ Vô hiệu</span>';
+    return `<div class="record-card" onclick="viewPatient('${p.id}')">
+      <div class="record-card-header">
+        <div class="record-avatar" style="background:${strColor(p.name)}">${initials}</div>
+        <div>
+          <div class="record-name">${esc(p.name)}</div>
+          <div class="record-id">${p.id} · ${age(p.dob)} tuổi · ${p.gender}</div>
+          <div style="margin-top:4px">${statusBadge}</div>
+        </div>
+      </div>
+      <div class="record-info">
+        <div class="record-row"><span class="record-row-label">SĐT</span><span class="record-row-value">${esc(p.phone)}</span></div>
+        <div class="record-row"><span class="record-row-label">Nhóm máu</span><span class="record-row-value">${p.blood||'—'}</span></div>
+        <div class="record-row"><span class="record-row-label">Dị ứng thuốc</span><span class="record-row-value" style="color:${p.allergy?'var(--danger)':'inherit'}">${p.allergy||'Không có'}</span></div>
+        <div class="record-row"><span class="record-row-label">Lần khám cuối</span><span class="record-row-value">${lastAppt?fmtDate(lastAppt.date):'Chưa khám'}</span></div>
+        <div class="record-row"><span class="record-row-label">Tổng số lần khám</span><span class="record-row-value">${apptList.length} lần</span></div>
+      </div>
+      <div class="record-footer">
+        <button class="btn-secondary" style="padding:6px 12px;font-size:12px" onclick="event.stopPropagation();openModal('edit','${p.id}')">Chỉnh sửa</button>
+        <button class="btn-primary"   style="padding:6px 12px;font-size:12px" onclick="event.stopPropagation();viewPatient('${p.id}')">Xem hồ sơ</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function strColor(name) {
+  const colors = ['#1a6b5e','#1565c0','#6a1b9a','#c62828','#e65100','#2e7d55','#00695c'];
+  let h = 0; for (let i=0; i<name.length; i++) h = name.charCodeAt(i) + (h<<5) - h;
+  return colors[Math.abs(h) % colors.length];
+}
+
+// =============================================
+// PAGE 4: BÁO CÁO
+// =============================================
+function renderReports() {
+  const month = parseInt(document.getElementById('reportMonth').value);
+  const year  = parseInt(document.getElementById('reportYear').value);
+
+  // Stats
+  const activePat   = patients.filter(p=>p.status==='active').length;
+  const totalAppt   = appointments.length;
+  const doneAppt    = appointments.filter(a=>a.status==='done').length;
+  const monthAppt   = appointments.filter(a => {
+    const d = new Date(a.date); return d.getMonth()+1===month && d.getFullYear()===year;
+  }).length;
+
+  document.getElementById('reportStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="stat-value">${patients.length}</div><div class="stat-label">Tổng bệnh nhân</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="stat-value">${activePat}</div><div class="stat-label">Đang hoạt động</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="stat-value">${monthAppt}</div><div class="stat-label">Lịch hẹn tháng ${month}</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/></svg></div><div><div class="stat-value">${doneAppt}</div><div class="stat-label">Lịch đã khám</div></div></div>
+  `;
+
+  // Chart 1: monthly registrations
+  const monthlyData = Array(12).fill(0);
+  patients.filter(p => new Date(p.createdAt).getFullYear() === year)
+    .forEach(p => { monthlyData[new Date(p.createdAt).getMonth()]++; });
+
+  if (chartMonthly) chartMonthly.destroy();
+  const ctx1 = document.getElementById('chartMonthly').getContext('2d');
+  chartMonthly = new Chart(ctx1, {
+    type:'bar',
+    data:{
+      labels:['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'],
+      datasets:[{ label:'Bệnh nhân đăng ký', data:monthlyData,
+        backgroundColor:'rgba(26,107,94,0.75)', borderColor:'rgba(26,107,94,1)',
+        borderWidth:1, borderRadius:5 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ y:{ beginAtZero:true, ticks:{stepSize:1} } } }
+  });
+
+  // Chart 2: gender distribution
+  const male   = patients.filter(p=>p.gender==='Nam').length;
+  const female = patients.filter(p=>p.gender==='Nữ').length;
+  const other  = patients.filter(p=>p.gender==='Khác').length;
+  if (chartGender) chartGender.destroy();
+  const ctx2 = document.getElementById('chartGender').getContext('2d');
+  chartGender = new Chart(ctx2, {
+    type:'doughnut',
+    data:{
+      labels:['Nam','Nữ','Khác'],
+      datasets:[{ data:[male,female,other],
+        backgroundColor:['#1565c0','#c62828','#6b7280'], borderWidth:0 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{size:11} } } } }
+  });
+
+  // Chart 3: appointment status
+  const pending   = appointments.filter(a=>a.status==='pending').length;
+  const done      = appointments.filter(a=>a.status==='done').length;
+  const cancelled = appointments.filter(a=>a.status==='cancelled').length;
+  if (chartApptStatus) chartApptStatus.destroy();
+  const ctx3 = document.getElementById('chartApptStatus').getContext('2d');
+  chartApptStatus = new Chart(ctx3, {
+    type:'pie',
+    data:{
+      labels:['Chờ khám','Đã khám','Đã hủy'],
+      datasets:[{ data:[pending,done,cancelled],
+        backgroundColor:['#f57c00','#2e7d55','#e53935'], borderWidth:0 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{size:11} } } } }
+  });
+
+  // Top patients
+  const countMap = {};
+  appointments.forEach(a => { countMap[a.patientId] = (countMap[a.patientId]||0)+1; });
+  const top5 = Object.entries(countMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const rankClasses = ['gold','silver','bronze','',''];
+  document.getElementById('topPatients').innerHTML = top5.length ? top5.map(([pid,cnt],i) => {
+    const p = patients.find(x=>x.id===pid);
+    return `<div class="top-item">
+      <div class="top-rank ${rankClasses[i]}">${i+1}</div>
+      <span class="top-name">${p?esc(p.name):pid}</span>
+      <span class="top-count">${cnt} lần khám</span>
+    </div>`;
+  }).join('') : '<p style="color:var(--gray-400);font-size:13px;text-align:center;padding:20px">Chưa có dữ liệu</p>';
+}
+
+// =============================================
+// SHARED: CONFIRM & TOAST
+// =============================================
+function showConfirm(type, title, msg, cb) {
+  confirmCallback = cb;
+  const iconSvg = type==='danger'
+    ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>`
+    : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.33"/></svg>`;
+  document.getElementById('confirmIcon').innerHTML   = iconSvg;
+  document.getElementById('confirmIcon').className   = `confirm-icon ${type}`;
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').innerHTML    = msg;
+  const btn = document.getElementById('confirmBtn');
+  btn.className = type==='danger' ? 'btn-danger' : 'btn-primary';
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('open'); confirmCallback=null; }
+document.getElementById('confirmBtn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); closeConfirm(); });
+
+let toastT;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='success'?'✓ ':type==='error'?'✕ ':'ℹ ') + msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// =============================================
+// UTILS
+// =============================================
+function fmtDate(s) { if(!s) return '—'; const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; }
+function age(dob) {
+  const t=new Date(), b=new Date(dob); let a=t.getFullYear()-b.getFullYear();
+  if (t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate())) a--;
+  return a;
+}
+function esc(s) { if(!s)return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// =============================================
+// START
+// =============================================
+init();
+
+</script>
+</body>
+</html>
